@@ -96,6 +96,46 @@ final class TranslatorTest extends TestCase{
         self::assertSame("{%1} B", $this->translator->translate("{%0} {%1}", ["{%1}", "B"]));
     }
 
+    /** @return array<string, array{string, array<string|int, string|int>, string}> */
+    public static function josaProvider() : array{
+        return [
+            "positional batchim" => ["{%0:을/를}", ["책"], "책을"],
+            "positional no batchim" => ["{%0:을/를}", ["사과"], "사과를"],
+            "named" => ["{%name:이/가}", ["name" => "철수"], "철수가"],
+            "named batchim" => ["{%name:이/가}", ["name" => "영민"], "영민이"],
+            "paren form" => ["{%0:은(는)}", ["사과"], "사과는"],
+            "leading paren" => ["{%0:(으)로}", ["집"], "집으로"],
+            "rieul" => ["{%0:(으)로}", ["서울"], "서울로"],
+            "number value" => ["{%0:(으)로}", [1], "1로"],
+            "unknown value" => ["{%0:을/를}", ["!!!"], "!!!을(를)"],
+            "invariant suffix" => ["{%0:의}", ["사과"], "사과의"],
+            "mixed with plain" => ["{%0:은/는} {%1}개를 {%2:을/를} 줬다", ["Steve", 3, "책"], "Steve는 3개를 책을 줬다"],
+            "missing positional" => ["{%1:을/를}", ["책"], "{%1:을/를}"],
+            "missing named" => ["{%nope:을/를}", [], "{%nope:을/를}"],
+            "no suffix unchanged" => ["{%0}", ["책"], "책"],
+            "unicode with suffix" => ["{%uAC00:은/는}", [], "가는"],
+            "unicode invalid with suffix" => ["{%uD800:은/는}", [], "{%uD800:은/는}"],
+        ];
+    }
+
+    /** @param array<string|int, string|int> $params */
+    #[Test]
+    #[DataProvider("josaProvider")]
+    public function josaParams(string $input, array $params, string $expected) : void{
+        self::assertSame($expected, $this->translator->translate($input, $params));
+    }
+
+    #[Test]
+    public function josaWithGlobalParam() : void{
+        GlobalParams::set("custom", "서울");
+        self::assertSame("서울로", $this->translator->translate("{%custom:(으)로}"));
+    }
+
+    #[Test]
+    public function josaValueIsNotScannedAgain() : void{
+        self::assertSame("{%1:이/가}를 B", $this->translator->translate("{%0:을/를} {%1}", ["{%1:이/가}", "B"]));
+    }
+
     /** @return array<string, array{string, string}> */
     public static function unicodeProvider() : array{
         return [

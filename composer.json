@@ -6,7 +6,8 @@
   "require": {
     "php": "^8.4",
     "ext-mbstring": "*",
-    "pocketmine/pocketmine-mp": "^5.0"
+    "pocketmine/pocketmine-mp": "^5.0",
+    "presentkim/kor-string-formatter": "^2.1"
   },
   "require-dev": {
     "axolotl-pm/pocketmine-mp": "^5.51",

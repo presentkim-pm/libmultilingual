@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace kim\present\libmultilingual;
 
+use kim\present\formatter\Josa;
 use kim\present\libmultilingual\utils\LocaleConverter;
 use pocketmine\lang\Language as PMLanguage;
 use pocketmine\Server;
@@ -96,13 +97,15 @@ class Translator{
 
         // Replace in a single pass, so that a replaced value is never scanned for placeholders again
         return preg_replace_callback(
-            "/\{%([a-zA-Z0-9]+)\}/",
+            "/\{%([a-zA-Z0-9]+)(?::([^{}]*))?\}/u",
             static function(array $matches) use ($params) : string{
                 $param = $matches[1];
-                if(isset($params[$param])){
-                    return (string) $params[$param];
+                $value = isset($params[$param]) ? (string) $params[$param] : self::decodeUnicodeParam($param);
+                if($value === null){
+                    return $matches[0];
                 }
-                return self::decodeUnicodeParam($param) ?? $matches[0];
+                // An optional ":josa" suffix (ex: `{%0:을/를}`) is replaced by the particle fitting the value
+                return isset($matches[2]) ? $value . Josa::pick($value, $matches[2]) : $value;
             },
             $str
         ) ?? $str;

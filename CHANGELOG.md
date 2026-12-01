@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-01)
+
+### ✨ Features
+- Placeholders accept a Korean particle (josa) suffix: `{%0:을/를}`, `{%name:은(는)}`, `{%0:(으)로}`. The parameter value is
+  followed by the particle form that fits its last sound (`사과를`, `책을`, `서울로`).
+  A placeholder whose parameter is missing is still left untouched.
+- Depends on [`presentkim/kor-string-formatter`](https://github.com/presentkim-pm/kor-string-formatter) `^2.1` (`Josa`).
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit virion version (1.2.0) for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the

@@ -46,6 +46,7 @@ a translation is missing, and substituting parameters. This library does it once
 - **Always has an answer** : a missing key or language falls back to `eng`, a missing `eng` key returns the key itself
 - **Plain `.ini` files** : the same format PocketMine-MP uses for its own languages
 - **Parameters** : `{%0}`, `{%name}`, plus global parameters for new lines, tabs and emoji (`{%n}`, `{%tab}`, `{%uE100}`)
+- **Korean particles** : `{%0:을/를}` appends the right josa for the value (`사과를`, `책을`)
 - **Editable by server owners** : optionally copy the locale files to the data folder so they can change the messages
 - **Never throws on bad files** : a malformed `.ini` becomes an empty language instead of a warning
 - **Works without a server** : `Translator` falls back gracefully in unit tests and tools
@@ -169,9 +170,15 @@ Standard `.ini` lines (`key = value`) with a few rules:
 | `{%n}` `{%br}` | A new line                                                                    |
 | `{%t}` `{%tab}` | A tab                                                                        |
 | `{%uXXXX}`     | The Unicode character of that code point: 1 to 6 hex digits, such as `{%u2764}` or `{%u1F600}` (emoji, Minecraft icons) |
+| `{%0:을/를}`   | The parameter followed by the Korean particle (josa) that fits it, see below  |
 | Your own       | Anything registered with `GlobalParams::set()`                                |
 
 - Parameter names contain only letters and digits.
+- A placeholder can have a Korean particle suffix after a colon: `{%0:을/를}`, `{%name:은(는)}`, `{%0:(으)로}`.
+  The parameter value is followed by the particle form that matches its last sound, using
+  [`Josa`](https://github.com/presentkim-pm/kor-string-formatter) of `presentkim/kor-string-formatter`.
+  `{%0:을/를}` with `사과` gives `사과를`, with `책` gives `책을`, and `{%0:(으)로}` with `서울` gives `서울로`.
+  If the parameter is missing the whole placeholder is left untouched.
 - Parameters passed to `translate()` win over a global parameter of the same name, and numeric keys are kept as given.
 - All placeholders are replaced in a single pass, so a replaced value is never scanned for placeholders again.
 - An invalid `{%u...}` (non-hex, more than 6 digits, above `10FFFF`, a surrogate) is left untouched.
